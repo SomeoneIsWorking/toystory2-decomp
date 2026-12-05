@@ -3,3 +3,7 @@ MemoryScreenReset = 0x800D6614; // type:func
 MemoryScreenDispatch = 0x800D95C4; // type:func
 MemoryScreen = 0x800D9704; // type:func
 LevelResults = 0x800DB54C; // type:func
+SaveGamePrompt = 0x800DC02C; // type:func
+ReadSave = 0x800DE99C; // type:func
+WriteSave = 0x800DEAE8; // type:func
+MemoryCard = 0x800DEF6C; // type:func
