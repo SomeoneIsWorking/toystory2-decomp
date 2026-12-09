@@ -282,3 +282,11 @@ runtime.
 - where: `game/save/autosave.*`, `game/frame/frame_boundary.cpp` (`offerSave`, `prepareFrontEnd`)
 - gap: the card screen's own SAVE/LOAD choice UI (`0x800DEF6C`) is not re-described field by field; only what `WriteSave` and `ReadSave` read is.
 - notes: `docs/notes/saving.md`.
+
+### RE-28 — the level end screen, the title menu rows and the card list's title glyphs
+- status: done
+- deps: RE-27
+- evidence: Decompiled and disassembled from the exact `SLUS_008.93` and `BITS/MEMORY.BIN` bytes (resident `--function-at 0x800412F0`, live RAM read of `0x800412F0..0x800415E0`; MEMORY `--target 0x800D7D78 0x800DCF78 0x800DCE70 0x800DEF6C`).
+- where: `game/front_end/level_end_screen.*`, `game/front_end/title_menu.*`, `game/frame/frame_boundary.cpp` (`stepLevelScreens`), psxport `runtime/psx/hle/bios_kanji_font.*`
+- finding: `SetSequenceMode` `0x800412F0` (the end screen of a level whose number is a multiple of 3) loads asset set `level+0x20`, fades in for 28 fields, blinks a prompt until Cross, fades out for 28 fields, then sets `0x800A141C` (the save offer) and restores the level id. It inlines the field barrier `0x8003FA68` three times and spins on the deferred-display word `0x800A10F8`, so a host turn cannot run it; the port owns the loop. `TitleMenu` `0x800D7D78` draws START GAME or CONTINUE GAME (while `0x800A1420` is set), OPTIONS, MEMORY CARD and MOVIE VIEWER at `y = 0x78 + 0x14 * row`, returns 2/3/4/5 by row and 1 on idle timeout. The card list draws each entry's title (Shift-JIS full-width Latin) glyph by glyph through `B0:0x51` Krom2RawAdd (`0x800DCF78` expands the 16x16 bitmap, `0x800DCE70` maps a character).
+- gap: none for these three.

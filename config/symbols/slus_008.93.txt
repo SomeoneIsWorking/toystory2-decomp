@@ -153,3 +153,4 @@ Slot0Buffer = 0x800CF8A0;
 Slot1Buffer = 0x800CF8C8;
 GraphicsBufferA = 0x801BBD28;
 GraphicsBufferB = 0x801DD21C;
+KromRawAddress = 0x800894A4; // type:func
