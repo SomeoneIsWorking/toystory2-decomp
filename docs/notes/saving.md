@@ -25,3 +25,9 @@ deletes the entry if it is an existing save, then writes a new file `TOK<tokens>
 
 Front-end event 3 is the MEMORY CARD screen `0x800415E4`: the same `0x800DEF6C` with the word cleared, so it opens on
 the load/save choice. A load (`0x800DE99C`) restores the game state and returns 1, and `main` sets `0x800A1420`.
+
+## The file (RE-27)
+
+`bu00:BASLUS-00893TOK<tokens>:<index>`, one block: header `0x200` (title frame, icon), `+0x200` word sum of the state,
+`+0x204` the 0x50-byte state (`0x800C1608`). The title menu's first row reads CONTINUE GAME while `0x800A1420` is set;
+a load sets it, `0x8007AB64` clears it with the new-game state.
