@@ -17,6 +17,17 @@ Reached through `0x80021028` once per field. It draws the OT the previous update
 
 The effect and tint calls take no arguments.
 
+### The panorama backdrop `0x8003EFD4`
+
+Effect mode 2: the level's panorama behind the world (level index 13's city skyline). The strip is
+`0x8009A688` wide and `0x8009A68C` high, cut into 64x32 SPRTs (`0x64` with SetShadeTex `0x800850A8`) linked by
+AddPrim `0x80084FCC` at the draw buffer's `+0x18A0`, the first 256 columns under the texture page s16 `0x800CD2C0`
+and the rest under that page + 2, each row closed by a SetDrawMode `0x80086960`. The scroll column `0x800A11C0`
+follows the camera yaw `0x800A161A` (`* 0xE00 >> 13`, 256 columns a turn) unless `0x800A0CE0` is not `-0x8000`.
+Each strip column is repeated every strip width from `column - scroll` while `x < 0x200` and drawn when
+`x + 0x3F < 0x23F` and it meets one of the regions at `0x1F800000` (the console frame, or with `0x800A130C == 1`
+the `0x800A1220` regions copied from `0x800A4398`). So retail covers columns -63..511 only.
+
 ### The tint `0x8002DC2C`
 
 Skipped while the tint colour, s16 `0x800A1340`/`0x800A15F4`/`0x800A14D0`, is `0x80` on all three. Otherwise it
@@ -42,7 +53,7 @@ The orbit update calls the pause menu `0x800742C4` after the world pass.
 
 ## The world pass `0x8002A070`
 
-Camera into the GTE (`0x80083C84(0x1F800394)`), sky sprites `0x8001FB64`, the per-view matrix
+Camera into the GTE (`0x80083C84(0x1F800394)`), the 64 billboard quads of `0x800CE1B8` (`0x8001FB64`; not the sky, which is the panorama backdrop), the per-view matrix
 (`0x8001E8D4(0x800A1618, 0x1F8003B4)`), visibility lists `0x80027724` (into `0x800BB4D8` and `0x800C0AB0`), world
 objects `0x8002622C`, effects (`0x80044C18`, `0x80046E50`, `0x80048214`), actors `0x80025E44` (sorts the draw list,
 then `0x8002518C` per actor), the VRAM probe `0x80040160`, profiler marks `0x8003E938`, DrawSync `0x80085A54`.
