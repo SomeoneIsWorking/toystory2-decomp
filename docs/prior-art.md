@@ -32,3 +32,8 @@ the PSX source data tree), so its formats and gameplay constants are leads for o
 Not found (2026-11-13): a decompilation, splat config, symbol map, Ghidra/IDA database or native port of
 `SLUS_008.93` or any other PlayStation region on GitHub, decomp.dev or the web. Searched GitHub repositories ("toy
 story 2", "toystory2", "buzz lightyear to the rescue", serials) and the web for decomps, widescreen and 60 fps patches.
+
+Right-stick camera (searched 2026-12-15): retail pans the camera with L2/R2 only. The one right-stick camera is
+PeriBluGaming/ToyStory2Recomp's `mods/src/modern_camera.c` (noncommercial, evidence only): it turns the follow
+target's orbit before `0x80067440` runs and masks Camera Mode at its three `andi 0x40` reads while the stick holds
+the camera. Its addresses are re-measured in `docs/notes/camera.md`; nothing else was found on GitHub or the web.
