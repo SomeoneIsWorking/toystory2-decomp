@@ -7,6 +7,7 @@ SetScreenRect = 0x80010000; // type:func
 StaticMeshSubmitter = 0x800100E4; // type:func
 RigidMeshDrawer = 0x80017FF8; // type:func
 DeferredFieldService = 0x80021028; // type:func
+DecompressRAW = 0x80021190; // type:func
 ObjectCull = 0x80027AF0; // type:func
 WorldPass = 0x8002A070; // type:func
 Tint = 0x8002DC2C; // type:func

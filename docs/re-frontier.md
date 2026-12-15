@@ -185,6 +185,7 @@ runtime.
 - gap: none for framing and decompression
 - where: the guest's own chunk framing and `DecompressRAW` scheme, recorded against the retail corpus in `docs/re-frontier.md` RE-08
 - notes: A single chunk can falsely resemble RNC2; the full corpus is the discriminator.
+- routine: `DecompressRAW` `0x80021190(src, dst)` is a leaf that saves and restores every register but `v0`, which it returns as the big-endian unpacked length at `src`; the packed length follows at `src + 4` and the stream starts at `src + 14`. Its bit buffer is one byte with a sentinel bit (refill when the shifted low byte is empty); literal runs, 2..8 and byte-counted (+8) match lengths, a 4-byte-granular raw run (length code 9, count `4 * (n + 3)`), offsets of a variable-length high part over a stream byte (distance = offset + 1), a distance-1 byte fill, and a zero length byte ending the chunk with a continue bit. It reads and writes guest RAM byte by byte in a fixed order, so an in-place chunk decodes the same; the caller is the asset-set loader `0x8003B544` (`0x8003B710`).
 
 ### RE-18 — the level's own object list and token bookkeeping
 - status: re-partial
