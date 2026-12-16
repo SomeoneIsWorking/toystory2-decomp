@@ -35,3 +35,20 @@ y up positive) from the stick `StickSelect` `0x800A0CF8` names: bits 0-1 the x s
 (`0x8003AE5C`, `0x8003AF18`, `0x8003B118`, `0x8003B1D4`) sit inside the select-2 arm, so retail only ever reads
 the left stick. Its readers are the movement `0x800494DC` and the look camera `0x80066328`, which turns at
 `x*x >> 22` (`0x100` full tilt, under 9 none). The right stick moves no camera in retail.
+
+## The first-person look (`0x80066328`)
+
+`LookState` `0x800A11F4` (`gp+0x51C`): the player update `0x8004C4F8` sets 3 on a fresh `GameButtons` `0x400`
+(L1) press when nothing else blocks it; the look update makes it 4 in the same call, L1 again makes it 5, and 5
+puts the follow camera back and stores 0 (`LookCameraLeave` `0x800660B0` does the same from outside; `0x8006AF10` and
+`0x80076528` store 5 while it is nonzero). While looking, each update shows three `AreaObjects` entries at Buzz's eye (`0x3000` above his
+origin): `AreaObjectScale` `0x8002DFFC(i, 0x800, 0x800, 0x800)`, position `0x8002E920`, angles `0x8002E2A4`.
+Leaving scales them by 0, which stores world-object kind 5 at entry `+0xE`, a kind `0x8002622C` draws nothing for.
+
+- `0x2D` is turned by Buzz's yaw and the look pitch: the translucent visor reflection over the whole view.
+- `0x2E` is turned by the lagging look angles `gp+0x424`/`gp+0x418` plus a bob from `gp+0x96C`: the helmet rim
+  along the bottom of the screen.
+- `0x2F` is turned the same way with half the bob: Buzz's arm.
+
+The crosshair is an effect record (`0x8006DB0C(.., 8, 5)`, kept in `gp+0x8E8`), not an area object. Identified
+2026-12-16 by hiding each entry in turn in Andy's House.
