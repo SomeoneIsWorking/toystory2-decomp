@@ -14,3 +14,4 @@ CardEntryScan = 0x800DDD14; // type:func
 WriteCardFile = 0x800DE678; // type:func
 CardTitleGlyph = 0x800DCF78; // type:func
 CardTitleChar = 0x800DCE70; // type:func
+LevelSelect = 0x800D9F30; // type:func

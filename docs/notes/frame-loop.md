@@ -104,6 +104,41 @@ column by column. Their callers are update code (`0x80065CD0`, `0x800660B0`, `0x
 `0x8006F938`, `0x80076334`..`0x8007678C`, `0x80077C68`, `0x80077D44`, `0x8007844C`, `0x8007855C`,
 `0x8007D0E4`..`0x8007D4D8`).
 
+#### What makes an object visible
+
+`0x80020074` runs while `AreaMode` is 1, `0x8001ECD4` otherwise; the latter reads one bit per entry (top bit first)
+from `0x800B14A8 + buffer * 0x100` and ends at kind 0. Both take the camera's rotation and position in the entries'
+units, and for an entry at `d` from the eye with radius `r`, turned into the view as `x, y, z`:
+
+- the sides: `|x| <= z + r` and `|y| <= 0.75 z + r`, the console's 4:3 view. An area record whose byte `+3` is set is
+  seen through its rectangle (s16 left, top, right, bottom from `+4`) and brings its own slopes (u16 `+0xC`, `+0xE`,
+  1/0x4000) and matrix (`+0x14`);
+- the range, on the ground, in sixteenths: `dx^2 - r^2 + dz^2 < (distance * 5 / 16)^2`, the distance `FarDistance`, or
+  `NearDistance` for a kind without `0x40`; and `z - r < 4 * FarDistance`. A kind with `0x80` has the fixed range
+  `0x600000` instead;
+- kind 5 is hidden.
+
+`0x8002622C` then sets `DepthLimit`, the deepest average depth (a quarter of `z`) a polygon may have: 3000 for a kind
+with `0x80`, else what the world pass put there, `NearDistance` for the near list and `FarDistance` for the far one.
+Both distances are 0x500 and 0x680 on most levels; level id 4 uses 0x680 and 0xC5C.
+
+This is the title's level of detail: a wall is a coarse dark mesh of a kind with `0x80` plus tiles with the real
+texture and light of a kind without it. Beyond the limit only the coarse mesh is left.
+
+An object that drew nothing sets its group's skip counter (`+0x26` per buffer) to 1, or to 3 when it is in another area
+than the camera, and is passed over that many times.
+
+#### Polygon slots
+
+Every polygon of a visible object holds a slot, 52 bytes in each buffer's packet array (`0x801C5A20`, `0x801E6F14`).
+`0x800239F4` fills the free list `0x800BEDC0` with 0x73A of them (300 fewer on level ids 9 and 0xF), a zero after the
+last; `FreeSlotCursor` and `ReleasedSlotCursor` are its two ends. With none free a polygon is not drawn and a near one
+is not split. The per-object slot tables come from the 0x1644-halfword pool `0x800A4410` (`0x80023C14`). `0x80027724`
+collects the objects entering and leaving a list in two arrays of 256 on its stack, unchecked.
+
+The static drawer halves a quad's texture coordinates past bucket offset 3072 and quarters them past 4224, when the
+texture page's entry is one of the first four: the smaller copies lie at those coordinates.
+
 ### The effect pass's spinners `0x80044C18`
 
 The effect pool `0x800BB3CC` points at a u16 count and then records of `0x10` from `+4`: position s32 `+0x00/+0x04/
@@ -137,3 +172,15 @@ The part table `0x800A9618` holds `0x6C`-byte records: offset s32 `+0x00/+0x04/+
 `+0x58`, the last word's high half another field. A model's parts run from the index its `+4` holds to the one its
 `+6` holds. An actor with an animation has its parts posed in the draw; for one without (the player), its update
 poses them.
+
+## Still pictures and images
+
+`0x8003DEC4(DRAWENV)` gives the frame's environment the background colour `0x800C1558..60` as its clear colour. The
+opening legal screen leaves it at 33,33,33 and covers it with its picture (effect mode 1, `0x8003E498`).
+
+`0x800BB0C8` points at one record per image: width and height at `+2`, `+3`, texture page `+4`, CLUT `+6`, then a u, v
+pair per tile. `0x80045C2C(x, y, image, tile)` links one as a sprite in the front bucket (`+0x2BC` of the buffer);
+`0x80046550(x, y, image, tile, r, g, b, blend)` as a tinted, translucent one.
+
+The level select `0x800D9F30` (MEMORY module, level id 0x10) draws its red viewfinder with the latter: images `0x3B`
+and `0x46`, four 128x128 tiles each, at x 0, 128, 256, 384 and y -8, 120.
