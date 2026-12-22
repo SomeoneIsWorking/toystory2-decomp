@@ -133,8 +133,18 @@ than the camera, and is passed over that many times.
 Every polygon of a visible object holds a slot, 52 bytes in each buffer's packet array (`0x801C5A20`, `0x801E6F14`).
 `0x800239F4` fills the free list `0x800BEDC0` with 0x73A of them (300 fewer on level ids 9 and 0xF), a zero after the
 last; `FreeSlotCursor` and `ReleasedSlotCursor` are its two ends. With none free a polygon is not drawn and a near one
-is not split. The per-object slot tables come from the 0x1644-halfword pool `0x800A4410` (`0x80023C14`). `0x80027724`
-collects the objects entering and leaving a list in two arrays of 256 on its stack, unchecked.
+is not split. A list entry is a slot number times 13, the packet's word index; free ones are taken from the list's
+start up, released ones collect from `0x800BFC36` up and `0x8002AB0C` moves them back. A split packet keeps its
+children's word indices in 15 bits, so the format ends at 2520 slots. `0x80010058` and `0x800100B8` move both cursors
+to the scratchpad and back (`+0x50`, `+0x4C`; the two packet arrays at `+0x44`, `+0x48`).
+
+An object's slots are listed in a table, one halfword per polygon, at `+0x18` of its group for the buffer; the pool of
+tables is `0x800A4410..0x800A7098`. A block is a used halfword, its size in halfwords, the address of the group's
+pointer and the table. `0x80023C14(polygons, pointer)` takes the first fit and compacts the pool with `0x80023AE0` when
+there is none; when that fails too the pointer is 0, and `0x8002622C` passes over an object without a table. Such an
+object counts as entering again in the next pass, so while the pool is full it is compacted once per object left out.
+When a pass began with no free slot, its end takes the table of the farthest object of the second list from it.
+`0x80027724` collects the objects entering and leaving a list in two arrays of 256 on its stack, unchecked.
 
 The static drawer halves a quad's texture coordinates past bucket offset 3072 and quarters them past 4224, when the
 texture page's entry is one of the first four: the smaller copies lie at those coordinates.
