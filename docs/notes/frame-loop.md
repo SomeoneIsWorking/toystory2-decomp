@@ -143,7 +143,10 @@ tables is `0x800A4410..0x800A7098`. A block is a used halfword, its size in half
 pointer and the table. `0x80023C14(polygons, pointer)` takes the first fit and compacts the pool with `0x80023AE0` when
 there is none; when that fails too the pointer is 0, and `0x8002622C` passes over an object without a table. Such an
 object counts as entering again in the next pass, so while the pool is full it is compacted once per object left out.
-When a pass began with no free slot, its end takes the table of the farthest object of the second list from it.
+When the nearer pass (`0x80026D34`, list `0x800C26C8`) began with
+no free slot, the world pass ends by taking the table of that list's farthest object from it. The object is then in both
+lists with no table, so the next merge gives it none and it is passed over for a frame; the frame after it counts as
+entering, is given a table, and loses it again while the slots stay used up.
 `0x80027724` collects the objects entering and leaving a list in two arrays of 256 on its stack, unchecked.
 
 The static drawer halves a quad's texture coordinates past bucket offset 3072 and quarters them past 4224, when the
