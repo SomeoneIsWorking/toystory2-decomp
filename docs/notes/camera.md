@@ -52,3 +52,23 @@ Leaving scales them by 0, which stores world-object kind 5 at entry `+0xE`, a ki
 
 The crosshair is an effect record (`0x8006DB0C(.., 8, 5)`, kept in `gp+0x8E8`), not an area object. Identified
 2026-12-16 by hiding each entry in turn in Andy's House.
+
+`LookLocked` `0x800A10CC` (`gp+0x3F4`): a press of R1 (`0x800`) sets it while there is a target, another press takes the next target
+of the list `0x800C2AE0`, any direction clears it. While set, the yaw and pitch go to the target by a quarter of the way a field.
+
+The angles: the turn speeds `gp+0x848` (yaw) and `gp+0x850` (pitch) follow the stick, up to `0x200`. A sixteenth of each, a field, goes to
+Buzz's yaw `0x800B2196` (rising is right) and to the pitch, the follow camera's word `+0xC` (`0x800BA054`, rising is up), held in
+`200..0x720` with `0x400` added. The view shown, `+0x20` (pitch) and `+0x22` (yaw), eases after them by an eighth of the
+way a field, and is also the direction the laser is fired in.
+
+## Controls
+
+`GameButtonsMake` `0x800734DC` makes `GameButtons` from the pad word `PadPressed`: the low 12 bits as they are, then `0x8000` fire, `0x4000`
+jump and `0x2000` spin through row `MemoryFlags & 0x3F` of `ButtonSetups` `0x8009D61C`, eight rows of three pad masks (fire, jump,
+spin). Row 0 is Square, Cross, Circle. The OPTIONS page CONFIGURE CONTROLLER (MEMORY `0x800D6A74`) steps the row with left and right.
+
+- Fire (`0x8004A4C8`): a press shoots; held past `0xC` fields it charges, full at `0x40`, and letting go shoots the charged one.
+- Spin (`0x8004AB78`): the same shape, charged at `0x3C`; in the air (`0x8004A978`) it stomps.
+- L1 and L2, R2: the look and the turn above. R1 outside the look only shows the status display (`0x80074F80`).
+- Triangle is read by no player code. Menus read `PadPressed` itself: Cross confirms, Triangle goes back; on the pause
+  menu (`0x800742C4`) Start closes it and Select opens its "exit game" page.
