@@ -20,7 +20,7 @@ follow target still updates behind it. The follow target is the only caller pair
   Standing still the turn also stores `0x42` in the idle counter `gp+0x654` (`0x800A132C`); moving, L2 is ignored
   while `gp+0x6F8` (`0x800A13D0`) has a bit of `9` and R2 while it has a bit of `10`. Past `0xEF` idle fields the
   camera swings behind Buzz (`10*dt` a frame).
-- Active: L2/R2 turn Buzz's yaw by `16*dt` while he stands, and the orbit swings behind Buzz every frame (moving:
+- Active: L2/R2 turn Buzz's yaw by `16*dt` while he stands, L2 subtracting and R2 adding, the other way round from Passive, and the orbit swings behind Buzz every frame (moving:
   `dyaw*dt/0x54`, or `/0xC0` with `0x800A1578` set; standing: a ramp from `gp+0x644`).
 - "Standing" is `|0x800B21F0| < 4`, `|0x800B21F8| < 4`, `0x800A10A0 == 0` and `0x800B2224 != 0`, or
   `0x800A1244 > 0` with `0x800B2218 == 0xF`; otherwise the moving branch runs.
@@ -57,7 +57,7 @@ The crosshair is an effect record (`0x8006DB0C(.., 8, 5)`, kept in `gp+0x8E8`), 
 of the list `0x800C2AE0`, any direction clears it. While set, the yaw and pitch go to the target by a quarter of the way a field.
 
 The angles: the turn speeds `gp+0x848` (yaw) and `gp+0x850` (pitch) follow the stick, up to `0x200`. A sixteenth of each, a field, goes to
-Buzz's yaw `0x800B2196` (rising is right) and to the pitch, the follow camera's word `+0xC` (`0x800BA054`, rising is up), held in
+Buzz's yaw `0x800B2196` (rising is right) and to the pitch, the follow camera's word `+0xC` (`0x800BA054`, rising is down: the stick's up looks down), held in
 `200..0x720` with `0x400` added. The view shown, `+0x20` (pitch) and `+0x22` (yaw), eases after them by an eighth of the
 way a field, and is also the direction the laser is fired in.
 
