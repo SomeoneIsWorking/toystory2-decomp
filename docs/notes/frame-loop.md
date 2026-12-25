@@ -104,6 +104,21 @@ column by column. Their callers are update code (`0x80065CD0`, `0x800660B0`, `0x
 `0x8006F938`, `0x80076334`..`0x8007678C`, `0x80077C68`, `0x80077D44`, `0x8007844C`, `0x8007855C`,
 `0x8007D0E4`..`0x8007D4D8`).
 
+#### How polygons are sorted
+
+A polygon goes into one ordering-table bucket: its average depth (a quarter of `z`) plus the object's `DepthBias`
+(`0x80097DC8`, sixteen words 0, 16, .. 240) indexes a table of word offsets, `StaticBuckets` `0x800B61B0` for scenery and
+characters. The table has two buckets a step near the camera and about one in seven steps at depth 1000. A higher bucket
+is drawn first. There is no test per pixel, so where two polygons overlap in depth the one with the nearer average covers
+the other whole: a table top the feet on it, a wall the door frame before it. `0x80026D34` (list `0x800C26C8`) sorts with
+`RigidBuckets` `0x800A7098`, whose buckets begin at 1000, among the farthest scenery's. That list holds large
+flat walls and the frames of far furniture.
+
+Scenery (`0x800100E4`) and character parts (`0x8001C920`, `0x8001CD34`, `0x8001D240`, `0x8001DFE4`, and `RotTransPers`
+`0x80083F14` for jointed parts, called only from `0x80031A00`, `0x80031C3C`, `0x80033C58` and `0x800362C0`) project in
+one unit, 32 world units, so their `z` can be compared. The second list (`0x80017FF8`) works in 128 world
+units.
+
 #### What makes an object visible
 
 `0x80020074` runs while `AreaMode` is 1, `0x8001ECD4` otherwise; the latter reads one bit per entry (top bit first)
