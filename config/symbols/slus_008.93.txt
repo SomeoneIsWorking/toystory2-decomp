@@ -81,6 +81,7 @@ Crt0Entry = 0x80082D60; // type:func
 SetGeomOffset = 0x80083CD4; // type:func
 SetGeomScreen = 0x80083CF4; // type:func
 RotTransPers = 0x80083F14; // type:func
+DivideGT4 = 0x80084154; // type:func
 AddPrim = 0x80084FCC; // type:func
 SetShadeTex = 0x800850A8; // type:func
 DrawSync = 0x80085A54; // type:func

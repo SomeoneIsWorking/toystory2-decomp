@@ -87,6 +87,10 @@ through `0x800100E4`, 2 through the hierarchical drawer `0x8002AC40`, 3 through 
 `0x8002AC40` with a matrix scaled by s16 `+0x12` (widened by `512 / 320`) and `+0x14`. The depth bias table is `0x80097DC8`, indexed by byte `+0x12 & 0xF` (`+0x18` for
 9/0xC).
 
+`0x8002B6F0` hands a quad nearer than its fifth argument to libgte's `DivideGT4` `0x80084154`. The `DIVPOLYGON4` it passes is
+`0x800CFB08`: the depth of the split, then the width `0x200` and height `0xF0` a piece must lie within, measured from the GTE's
+centre. Quads farther off are linked by the drawer after the area's rectangle test.
+
 The entries live in per-area arrays of `0x14`-byte records: cull-sphere centre s32 `+0x00/+0x04/+0x08`, radius u16
 `+0x0C`, kind `+0xE`, area `+0xF`, group `+0x10`. `0x80020074(entries, view, eye)` walks them area by area (area
 records of `0x34` at `0x800A8860`, byte `+0x10` the area's entry bytes) and fills `0x800BB4D8` with the visible
