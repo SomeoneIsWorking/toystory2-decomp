@@ -41,7 +41,9 @@ arm, by `FireAnimationFrames[FireFields / 2]`; an animation whose two layers are
 
 His parts are `ModelParts` `0x800A9618`, 0x6C bytes each, 0 to 22: offset at `+0` (three s32), rotation at `+0x58` (nine s16), layer
 `+0x1F`. All stand in the model's own space, which is turned by his yaw + `0x800`. 0 to 5 are the legs, 6 the hips, 7 to 19 the
-layer above them; 14, 15 and 16 are the right arm, with the laser on 15. `LaserMuzzle` is that part's point (-0x85, -0xD3, -6).
+layer above them, 13 the chest; 14, 15 and 16 are the right arm, with the laser on 15. A part is drawn at rotation times the model's point plus
+its offset, so the offset is no joint. In the model's points the chest joins the hips near (0, -208, 0) and the right arm the chest
+at (-107, -318, 12); its elbow is (-129, -245, 17), its wrist (-126, -164, 18) (solved from the parts of eight poses). `LaserMuzzle` is that part's point (-0x85, -0xD3, -6).
 
 ## Shots
 
